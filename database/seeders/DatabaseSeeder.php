@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
         
     $this->call([
             FareSeeder::class,
+                    PartnerApiKeySeeder::class,
+
         ]);
     }
 }
