@@ -11,22 +11,22 @@ class PartnerAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private string $plainKey = 'tpk_test_K4vJFfCOtGp9bIWo6p9DBwBMvhNW0r0L';
+private string $plainKey;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
+  protected function setUp(): void
+{
+    parent::setUp();
 
-        PartnerApiKey::create([
-            'name' => 'Test Partner',
-            'key_hash' => Hash::make($this->plainKey),
-            'scopes' => [
-                'fare:read',
-            ],
-        ]);
+$this->plainKey = config('services.partner.key');
 
-        $this->seed();
-    }
+    PartnerApiKey::create([
+        'name' => 'Test Partner',
+        'key_hash' => Hash::make($this->plainKey),
+        'scopes' => [
+            'fare:read',
+        ],
+    ]);
+}
 
     public function test_request_without_api_key_returns_401(): void
     {

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\PartnerApiKey;
+use Database\Seeders\FareSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -11,11 +12,13 @@ class FareApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private string $plainKey = 'test-partner-key';
+private string $plainKey;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+$this->plainKey = config('services.partner.key');
 
         PartnerApiKey::create([
             'name' => 'Test Partner',
@@ -25,7 +28,7 @@ class FareApiTest extends TestCase
             ],
         ]);
 
-        $this->seed();
+        $this->seed(FareSeeder::class);
     }
 
     public function test_authenticated_partner_can_get_fares(): void

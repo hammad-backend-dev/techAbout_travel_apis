@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Fare;
+use Database\Seeders\FareSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,14 +13,14 @@ class FareTest extends TestCase
 
     public function test_database_contains_six_fares(): void
     {
-        $this->seed();
+        $this->seed(FareSeeder::class);
 
         $this->assertDatabaseCount('fares', 6);
     }
 
     public function test_required_routes_exist(): void
     {
-        $this->seed();
+        $this->seed(FareSeeder::class);
 
         $this->assertDatabaseHas('fares', [
             'origin' => 'LHE',
@@ -39,7 +40,7 @@ class FareTest extends TestCase
 
     public function test_at_least_one_fare_has_one_seat_left(): void
     {
-        $this->seed();
+        $this->seed(FareSeeder::class);
 
         $this->assertDatabaseHas('fares', [
             'seats_left' => 1,
@@ -48,7 +49,7 @@ class FareTest extends TestCase
 
     public function test_two_fares_are_non_refundable(): void
     {
-        $this->seed();
+        $this->seed(FareSeeder::class);
 
         $this->assertGreaterThanOrEqual(
             2,
@@ -58,7 +59,7 @@ class FareTest extends TestCase
 
     public function test_money_is_stored_as_integer_paisa(): void
     {
-        $this->seed();
+        $this->seed(FareSeeder::class);
 
         $fare = Fare::first();
 
