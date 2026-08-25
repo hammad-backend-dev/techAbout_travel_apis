@@ -37,4 +37,8 @@ return [
 'partner' => [
     'key' => env('API_PARTNER_KEY'),
 ],
+'psp' => [
+    'url' => env('PSP_URL', 'http://127.0.0.1:8000'),
+],
+
 ];

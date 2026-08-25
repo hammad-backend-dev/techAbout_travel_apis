@@ -3,6 +3,8 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FareController;
 use App\Http\Controllers\HoldController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PspController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,3 +23,14 @@ Route::middleware([
 ])->post('/holds', [HoldController::class, 'store']);
 
 Route::get('/bookings/{reference}', [BookingController::class, 'show']);
+
+
+Route::post(
+    '/bookings/{reference}/payment',
+    [PaymentController::class, 'store']
+);
+
+Route::post(
+    '/psp/payments',
+    [PspController::class, 'store']
+);
