@@ -34,3 +34,8 @@ Route::post(
     '/psp/payments',
     [PspController::class, 'store']
 );
+
+Route::post(
+    '/webhooks/psp',
+    [PspController::class, 'handle']
+);
