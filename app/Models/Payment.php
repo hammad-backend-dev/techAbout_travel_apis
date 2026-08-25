@@ -15,8 +15,14 @@ class Payment extends Model
         'status',
         'provider_reference',
             'refund_amount',
+            
 
     ];
+
+    protected $casts = [
+    'refund_amount' => 'integer',
+    'amount' => 'integer',
+];
 
     public function booking(): BelongsTo
     {

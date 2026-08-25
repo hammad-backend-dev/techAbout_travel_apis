@@ -2,11 +2,11 @@
 
 use App\Http\Controllers\AirlineController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CancellationController;
 use App\Http\Controllers\FareController;
 use App\Http\Controllers\HoldController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PspController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
@@ -45,3 +45,10 @@ Route::post(
     '/airline/bookings',
     [AirlineController::class, 'store']
 );
+
+
+Route::post(
+    '/bookings/{reference}/cancel',
+    [CancellationController::class, 'store']
+);
+

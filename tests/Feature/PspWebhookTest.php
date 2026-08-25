@@ -300,4 +300,63 @@ private function createBooking(): Booking
     ]);
 }
 
+
+public function test_payment_after_hold_expiry_requires_refund_and_does_not_issue_ticket(): void
+{
+    \Illuminate\Support\Facades\Http::fake();
+
+    $payment = $this->createPayment();
+
+    $booking = $payment->booking;
+
+    $booking->update([
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    $timestamp = now()->timestamp;
+
+    $payload = [
+        'payment_id' => $payment->id,
+        'psp_reference' => 'PSP-LATE123',
+        'status' => 'succeeded',
+        'timestamp' => $timestamp,
+    ];
+
+    $signaturePayload = implode('|', [
+        $payload['payment_id'],
+        $payload['psp_reference'],
+        $payload['status'],
+        $payload['timestamp'],
+    ]);
+
+    $signature = hash_hmac(
+        'sha256',
+        $signaturePayload,
+        config('services.psp.webhook_secret')
+    );
+
+    $response = $this
+        ->withHeader('X-PSP-Signature', $signature)
+        ->postJson('/api/webhooks/psp', $payload);
+
+    $response
+        ->assertStatus(200)
+        ->assertJson([
+            'message' =>
+                'Payment succeeded after hold expiry; refund required.',
+        ]);
+
+    $this->assertDatabaseHas('payments', [
+        'id' => $payment->id,
+        'status' => 'REFUND_REQUIRED',
+        'refund_amount' => $booking->total,
+    ]);
+
+    $this->assertDatabaseHas('bookings', [
+        'id' => $booking->id,
+        'status' => 'EXPIRED',
+    ]);
+
+    Http::assertNothingSent();
+}
 }

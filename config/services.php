@@ -39,11 +39,15 @@ return [
 ],
 'psp' => [
     'url' => env('PSP_URL', 'http://127.0.0.1:8000'),
+    'webhook_secret' => env('PSP_WEBHOOK_SECRET'),
 ],
-
 
 'airline' => [
     'url' => env('AIRLINE_URL', 'http://127.0.0.1:8000'),
-],
+    'timeout' => env('AIRLINE_TIMEOUT', 3),
+    'retry_times' => env('AIRLINE_RETRY_TIMES', 1),
+            // normal / slow / flaky
+        'mode' => env('AIRLINE_MODE', 'normal'),
 
+],
 ];

@@ -186,4 +186,32 @@ public function test_customer_can_start_payment(): void
             ->assertStatus(202)
             ->assertJsonPath('data.amount', $booking['total']);
     }
+
+ public function test_payment_is_rejected_after_hold_expiry(): void
+{
+    $booking = $this->createBooking();
+
+    \App\Models\Booking::where(
+        'reference',
+        $booking['reference']
+    )->update([
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    $response = $this
+        ->withToken($booking['token'])
+        ->withHeader('Idempotency-Key', 'expired-payment')
+        ->postJson(
+            '/api/bookings/' . $booking['reference'] . '/payment',
+            [
+                'payment_method' => 'card',
+            ]
+        );
+
+    $response
+        ->assertStatus(409)
+        ->assertJson([
+            'message' => 'Booking hold has expired.',
+        ]);
+}
 }
