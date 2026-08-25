@@ -7,6 +7,8 @@ use App\Models\Payment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Models\Booking;
+use Illuminate\Support\Facades\Http;
 
 class PspController extends Controller
 {
@@ -94,13 +96,45 @@ public function store(Request $request): JsonResponse
             ]);
         }
 
-        $payment->update([
-            'status' => strtoupper($validated['status']),
-            'provider_reference' => $validated['psp_reference'],
-        ]);
+      $payment->update([
+    'status' => strtoupper($validated['status']),
+    'provider_reference' => $validated['psp_reference'],
+]);
 
+if ($validated['status'] === 'succeeded') {
+    $booking = Booking::find($payment->booking_id);
+
+    if (!$booking) {
         return response()->json([
-            'message' => 'Webhook processed.',
+            'message' => 'Booking not found.',
+        ], 404);
+    }
+
+    // Payment has succeeded, so the booking is now confirmed.
+    $booking->update([
+        'status' => 'CONFIRMED',
+    ]);
+
+    $airlineUrl = rtrim(
+        config('services.airline.url'),
+        '/'
+    ) . '/api/airline/bookings';
+
+    $airlineResponse = Http::post($airlineUrl, [
+        'booking_reference' => $booking->reference,
+        'passenger_name' => $booking->customer_name,
+    ]);
+
+    if ($airlineResponse->successful()) {
+        $booking->update([
+            'pnr' => $airlineResponse->json('pnr'),
+            'status' => 'ISSUED',
         ]);
+    }
+}
+
+return response()->json([
+    'message' => 'Webhook processed.',
+]);
     }
 }

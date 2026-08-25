@@ -27,6 +27,8 @@ return new class extends Migration
             $table->string('status');
 
             $table->string('provider_reference')->nullable();
+            $table->unsignedBigInteger('refund_amount')
+                ->nullable();
 
             $table->timestamps();
 

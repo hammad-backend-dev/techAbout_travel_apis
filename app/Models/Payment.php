@@ -14,6 +14,8 @@ class Payment extends Model
         'amount',
         'status',
         'provider_reference',
+            'refund_amount',
+
     ];
 
     public function booking(): BelongsTo

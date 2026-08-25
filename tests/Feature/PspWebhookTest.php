@@ -7,6 +7,7 @@ use App\Models\Fare;
 use App\Models\Payment;
 use Database\Seeders\FareSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PspWebhookTest extends TestCase
@@ -207,4 +208,96 @@ class PspWebhookTest extends TestCase
             'status' => 'SUCCEEDED',
         ]);
     }
+
+    public function test_successful_payment_calls_airline_and_issues_booking(): void
+{
+    Http::fake([
+        config('services.airline.url') . '/*' => Http::response([
+            'status' => 'confirmed',
+            'booking_reference' => 'TPK-ABC123',
+            'pnr' => 'ABC123',
+        ], 201),
+    ]);
+
+    $booking = $this->createBooking();
+
+    $payment = Payment::create([
+        'booking_id' => $booking->id,
+        'idempotency_key' => 'payment-001',
+        'request_hash' => hash(
+            'sha256',
+            json_encode([
+                'payment_method' => 'card',
+            ])
+        ),
+        'amount' => $booking->total,
+        'status' => 'PENDING',
+    ]);
+
+    $timestamp = now()->timestamp;
+
+    $payload = [
+        'payment_id' => $payment->id,
+        'psp_reference' => 'PSP-ABC123',
+        'status' => 'succeeded',
+        'timestamp' => $timestamp,
+    ];
+
+    $signaturePayload = implode('|', [
+        $payload['payment_id'],
+        $payload['psp_reference'],
+        $payload['status'],
+        $payload['timestamp'],
+    ]);
+
+    $signature = hash_hmac(
+        'sha256',
+        $signaturePayload,
+        config('services.psp.webhook_secret')
+    );
+
+ $response = $this
+    ->withHeader('X-PSP-Signature', $signature)
+    ->postJson('/api/webhooks/psp', $payload);
+
+    $response->assertStatus(200);
+
+    $this->assertDatabaseHas('payments', [
+        'id' => $payment->id,
+        'status' => 'SUCCEEDED',
+        'provider_reference' => 'PSP-ABC123',
+    ]);
+
+    $this->assertDatabaseHas('bookings', [
+        'id' => $booking->id,
+        'status' => 'ISSUED',
+        'pnr' => 'ABC123',
+    ]);
+
+    Http::assertSent(function ($request) use ($booking) {
+        return $request->url() ===
+            rtrim(config('services.airline.url'), '/') .
+            '/api/airline/bookings'
+            && $request['booking_reference'] === $booking->reference
+            && $request['passenger_name'] === $booking->customer_name;
+    });
+}
+private function createBooking(): Booking
+{
+    $fare = Fare::first();
+
+    return Booking::create([
+        'fare_id' => $fare->id,
+        'reference' => 'TPK-ABC123',
+        'status' => 'HELD',
+        'base_price' => $fare->base_price,
+        'taxes' => $fare->taxes,
+        'total' => $fare->base_price + $fare->taxes,
+        'customer_name' => 'John Doe',
+        'customer_email' => 'john@example.com',
+        'customer_phone' => '03001234567',
+        'expires_at' => now()->addMinutes(20),
+    ]);
+}
+
 }

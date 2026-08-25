@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Booking;
 use App\Models\CustomerToken;
 use App\Models\PartnerApiKey;
 use Database\Seeders\FareSeeder;
@@ -79,7 +78,6 @@ public function test_booking_requires_customer_token(): void
         '/api/bookings/' . $booking['reference']
     );
 
-    dump($response->json());
 
     $response->assertStatus(401);
 }

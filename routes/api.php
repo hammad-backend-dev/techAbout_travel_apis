@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AirlineController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FareController;
 use App\Http\Controllers\HoldController;
@@ -38,4 +39,9 @@ Route::post(
 Route::post(
     '/webhooks/psp',
     [PspController::class, 'handle']
+);
+
+Route::post(
+    '/airline/bookings',
+    [AirlineController::class, 'store']
 );
