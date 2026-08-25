@@ -11,7 +11,7 @@ class PartnerAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private string $plainKey = 'test-partner-key';
+    private string $plainKey = 'tpk_test_K4vJFfCOtGp9bIWo6p9DBwBMvhNW0r0L';
 
     protected function setUp(): void
     {
@@ -24,11 +24,13 @@ class PartnerAuthenticationTest extends TestCase
                 'fare:read',
             ],
         ]);
+
+        $this->seed();
     }
 
     public function test_request_without_api_key_returns_401(): void
     {
-        $response = $this->getJson('/api/test-auth');
+        $response = $this->getJson('/api/fares');
 
         $response
             ->assertStatus(401)
@@ -42,7 +44,7 @@ class PartnerAuthenticationTest extends TestCase
         $response = $this->withHeader(
             'Authorization',
             'Bearer wrong-key'
-        )->getJson('/api/test-auth');
+        )->getJson('/api/fares');
 
         $response
             ->assertStatus(401)
@@ -55,13 +57,10 @@ class PartnerAuthenticationTest extends TestCase
     {
         $response = $this->withToken(
             $this->plainKey
-        )->getJson('/api/test-auth');
+        )->getJson('/api/fares');
 
         $response
-            ->assertStatus(200)
-            ->assertJson([
-                'message' => 'Authenticated successfully.',
-            ]);
+            ->assertStatus(200);
     }
 
     public function test_plain_api_key_is_not_stored(): void
@@ -79,21 +78,21 @@ class PartnerAuthenticationTest extends TestCase
     }
 
     public function test_missing_scope_returns_403(): void
-{
-    $partner = PartnerApiKey::first();
+    {
+        $partner = PartnerApiKey::first();
 
-    $partner->update([
-        'scopes' => [],
-    ]);
-
-    $response = $this->withToken(
-        $this->plainKey
-    )->getJson('/api/test-auth');
-
-    $response
-        ->assertStatus(403)
-        ->assertJson([
-            'message' => 'Insufficient scope.',
+        $partner->update([
+            'scopes' => [],
         ]);
-}
+
+        $response = $this->withToken(
+            $this->plainKey
+        )->getJson('/api/fares');
+
+        $response
+            ->assertStatus(403)
+            ->assertJson([
+                'message' => 'Insufficient scope.',
+            ]);
+    }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FareController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -8,12 +9,8 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-
+//fares fetch route for partners with auth and scope middleware
 Route::middleware([
     'partner.auth',
     'scope:fare:read',
-])->get('/test-auth', function (Illuminate\Http\Request $request) {
-    return response()->json([
-        'message' => 'Authenticated successfully.',
-    ]);
-});
+])->get('/fares', [FareController::class, 'index']);
